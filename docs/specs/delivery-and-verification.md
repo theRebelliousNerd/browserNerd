@@ -1,7 +1,7 @@
 ---
 title: BrowserNERD Delivery and Verification
 created: 2026-07-23
-last_updated: 2026-10-23
+last_updated: 2026-12-20
 doc_type: delivery-spec
 subsystem: browsernerd
 read_when: Preparing releases, dependency updates, CI, or completion claims
@@ -14,8 +14,8 @@ Production Go files remain below 1,500 lines. Progressive tools, audits,
 sessions, and repository tracing are split by responsibility. The nearest
 `agents.md` files describe ownership after large refactors.
 
-The 2026-10-11 direct-dependency baseline is Go language level 1.27.0 with
-toolchain 1.27.2, Mangle 0.6.0, Rod 0.116.2, and mcp-go 1.2.1.
+The 2026-12-20 direct-dependency baseline is Go language level 1.27.0 with
+toolchain 1.27.4, Mangle 0.7.0, Rod 0.116.2, and mcp-go 1.10.0.
 
 Automated gates are formatting, `go vet ./...`, `go test ./...`, and
 `go build ./cmd/server`, plus focused security and lifecycle regressions.

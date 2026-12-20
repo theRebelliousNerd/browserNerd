@@ -2,6 +2,8 @@ package mcp
 
 import (
 	"context"
+	"net"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -44,6 +46,19 @@ func TestDoctorConnectionUsesLiveCDP(t *testing.T) {
 	}
 	if err := owned.Close(); err != nil {
 		t.Fatal(err)
+	}
+	// Browser.close returns before Chrome closes its DevTools socket; wait for the
+	// TCP endpoint to actually close so Doctor is tested against a dead transport.
+	if u, err := url.Parse(m.ControlURL()); err == nil && u.Host != "" {
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			conn, dialErr := net.DialTimeout("tcp", u.Host, 100*time.Millisecond)
+			if dialErr != nil {
+				break
+			}
+			_ = conn.Close()
+			time.Sleep(10 * time.Millisecond)
+		}
 	}
 	after := DoctorReport(ctx, DoctorDeps{Config: cfg, Sessions: m})
 	b := after["browser"].(map[string]interface{})
