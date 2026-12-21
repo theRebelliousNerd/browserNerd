@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "browsernerd",
+  "displayName": "BrowserNERD",
+  "version": "1.0.0",
+  "description": "Global BrowserNERD plugin for machine bootstrap, per-project .browsernerd/ scaffolding, doctor diagnostics, hash-pinned workspace trust, and repo-slugged workspace MCP stubs.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "theRebelliousNerd"
+  },
+  "repository": "https://github.com/theRebelliousNerd/browserNerd",
+  "license": "Apache-2.0",
+  "keywords": [
+    "browsernerd",
+    "browser-qa",
+    "mcp",
+    "diagnostics",
+    "workspace-bootstrap"
+  ],
+  "suggestedPrompts": [
+    "/browsernerd-setup Initialize BrowserNERD on this machine and run doctor checks",
+    "/browsernerd-setup Onboard the current repository with .browsernerd/, secrets.env, and a repo-slugged MCP stub",
+    "/browsernerd-setup Check BrowserNERD status, secret key names, and workspace config trust hashes"
+  ]
+}

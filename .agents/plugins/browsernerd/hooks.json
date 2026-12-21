@@ -1,0 +1,24 @@
+{
+  "browsernerd-lifecycle": {
+    "enabled": true,
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 -B ./scripts/hooks.py session-start",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "read_file|run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -B ./scripts/hooks.py pre-tool-use",
+            "timeout": 3
+          }
+        ]
+      }
+    ]
+  }
+}

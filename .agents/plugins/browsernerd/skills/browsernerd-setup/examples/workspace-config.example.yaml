@@ -1,0 +1,113 @@
+# Canonical Untrusted-Safe .browsernerd/config.yaml Example
+#
+# Layer 1 (project config): merged over DefaultConfig(), then overridden by
+# Layer 2 (<data-dir>/machine.yaml) and CLI flags.
+#
+# Authority Guarantee:
+# - Passes BrowserNERD's validateWorkspaceAuthority WITHOUT --trust-workspace-config.
+# - Every path below is workspace-relative with no ".." escapes.
+# - Privileged host keys (browser.launch, browser.auto_start: true,
+#   browser.isolated_display, browser.debugger_url, security.allow_unsafe_javascript: true)
+#   are intentionally omitted here; host display and lifecycle settings live in machine.yaml.
+# - Never place literal passwords, API keys, or tokens in this file; use value_env
+#   in fixtures + out-of-workspace secrets.env (`bn_ctl.py env-path`).
+
+browser:
+  # Default viewport for new sessions; machine.yaml owns isolated_display and auto_start.
+  viewport_width: 1440
+  viewport_height: 900
+  default_navigation_timeout: "15s"
+  dialog_policy: "dismiss"
+  enable_dom_ingestion: true
+  enable_header_ingestion: true
+  event_logging_level: "normal"
+  # Bounded repo-to-browser tracing anchored to this repository root.
+  repo_trace:
+    enabled: true
+    root_dir: "."
+    search_roots:
+      - "frontend"
+      - "backend"
+    ignore_dirs:
+      - ".git"
+      - ".browsernerd"
+      - "node_modules"
+      - ".next"
+      - "dist"
+      - "build"
+      - "coverage"
+      - "vendor"
+    max_files: 2500
+    max_file_bytes: 1048576
+    max_navigation_hints: 16
+    max_control_hints: 24
+    max_plan_steps: 16
+
+# Correlate frontend failures with local Docker service logs (optional).
+# Set enabled: true once container names match your local docker compose stack.
+# Note: logs.files[].name must not duplicate any name listed in docker.containers.
+docker:
+  enabled: false
+  containers:
+    - "web-frontend"
+    - "api-backend"
+  log_window: "30s"
+
+# Optional file-based backend logs inside the workspace (symlinks escaping the
+# workspace are rejected by confineWorkspaceLogs unless human-trusted).
+# Uncomment `files:` entries ONLY once the target log files exist inside the repo;
+# listing a missing log file causes `browsernerd -doctor` to report logs.complete: false.
+logs:
+  # files:
+  #   - name: "worker-log"
+  #     path: "logs/worker.log"
+  log_window: "30s"
+  max_read_bytes: 1048576
+  max_entries: 2000
+
+# Built-in Mangle rules compile into the browsernerd binary.
+# BrowserNERD auto-loads .browsernerd/schemas/*.mg on top of built-in rules as soon
+# as at least one .mg file exists there. Keep `schema_path` commented out until you
+# point it at a custom non-empty .mg file/directory — setting `schema_path` on an
+# empty directory aborts startup ("contains no executable .mg modules").
+mangle:
+  enable: true
+  # schema_path: ".browsernerd/schemas"
+  fact_buffer_limit: 16384
+  evaluation_timeout: "2s"
+
+# Optional project documentation / conformance spec corpus (paths stay inside repo).
+specs:
+  enabled: true
+  sources:
+    - name: "product-specs"
+      roots:
+        - "docs/specs"
+      indexes:
+        - "docs/specs/README.md"
+      include:
+        - "*.md"
+        - "**/*.md"
+      exclude:
+        - "**/archive/**"
+  max_files: 2000
+  max_file_bytes: 2097152
+  max_results: 12
+  max_excerpt_bytes: 1200
+
+# Flight-recorder traces kept under .browsernerd/data/ (gitignored by .browsernerd/.gitignore).
+recorder:
+  enabled: true
+  trace_dir: ".browsernerd/data/traces"
+  max_rotated_files: 5
+
+# Strict credential redaction and workspace-confined evidence output roots.
+security:
+  redact_sensitive_data: true
+  allow_unsafe_javascript: false
+  extra_sensitive_keys:
+    - "session_token"
+    - "x-csrf-token"
+  writable_roots:
+    - ".browsernerd/data/screenshots"
+    - ".browsernerd/data/traces"
